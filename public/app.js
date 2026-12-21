@@ -112,6 +112,20 @@ const state = {
   hideAnswers: true,
 };
 
+function bindKoreanSafeSearch(el, onCommit) {
+  if (!el) return;
+  let composing = false;
+  el.addEventListener("compositionstart", () => { composing = true; });
+  el.addEventListener("compositionend", () => {
+    composing = false;
+    onCommit(el.value);
+  });
+  el.addEventListener("input", (e) => {
+    if (composing || e.isComposing) return;
+    onCommit(el.value);
+  });
+}
+
 function esc(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -700,8 +714,8 @@ function renderDrugsView(container) {
   `;
 
   const searchEl = document.getElementById("drug-list-search");
-  searchEl.addEventListener("input", () => {
-    state.drugSearch = searchEl.value;
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.drugSearch = val;
     render();
     const el = document.getElementById("drug-list-search");
     if (el) {
@@ -970,8 +984,8 @@ function renderChemicalsView(container) {
   `;
 
   const searchEl = document.getElementById("chem-list-search");
-  searchEl.addEventListener("input", () => {
-    state.chemSearch = searchEl.value;
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.chemSearch = val;
     render();
     const el = document.getElementById("chem-list-search");
     if (el) {
@@ -1135,8 +1149,8 @@ function renderFamilyOnlyView(container) {
   `;
 
   const searchEl = document.getElementById("fam-only-search");
-  searchEl.addEventListener("input", () => {
-    state.famOnlySearch = searchEl.value;
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.famOnlySearch = val;
     render();
     const el = document.getElementById("fam-only-search");
     if (el) {
@@ -1209,8 +1223,8 @@ function renderSpecGeneralView(container) {
   `;
 
   const searchEl = document.getElementById("spec-gen-search");
-  searchEl.addEventListener("input", () => {
-    state.specGenSearch = searchEl.value;
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.specGenSearch = val;
     render();
     const el = document.getElementById("spec-gen-search");
     if (el) {
@@ -1281,8 +1295,8 @@ function renderStandaloneQbankView(container) {
   `;
 
   const searchEl = document.getElementById("qbank-search");
-  searchEl.addEventListener("input", () => {
-    state.qbankSearch = searchEl.value;
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.qbankSearch = val;
     render();
     const el = document.getElementById("qbank-search");
     if (el) {
