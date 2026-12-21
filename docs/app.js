@@ -17,15 +17,23 @@ function getCurrentScrollKey() {
   return state.currentView;
 }
 
+function getCurrentListScrollKey() {
+  return state.currentView;
+}
+
 function captureCurrentScroll() {
   const key = getCurrentScrollKey();
+  const listKey = getCurrentListScrollKey();
   const detail = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane") || document.querySelector(".page-scroll");
   const list = document.querySelector(".list-scroll");
   if (!state.scrollByKey) state.scrollByKey = {};
-  state.scrollByKey[key] = {
-    detail: detail ? detail.scrollTop : 0,
-    list: list ? list.scrollTop : 0,
-  };
+  if (!state.listScrollByView) state.listScrollByView = {};
+  if (detail) {
+    state.scrollByKey[key] = { detail: detail.scrollTop };
+  }
+  if (list) {
+    state.listScrollByView[listKey] = list.scrollTop;
+  }
 }
 
 function saveNavState() {
@@ -40,6 +48,7 @@ function saveNavState() {
       hideMnemonics: state.hideMnemonics,
       hideAnswers: state.hideAnswers,
       scrollByKey: state.scrollByKey || {},
+      listScrollByView: state.listScrollByView || {},
     }));
   } catch (_) {}
 }
@@ -56,14 +65,25 @@ function attachScrollPersistence() {
   if (list) list.addEventListener("scroll", onScroll, { passive: true });
 }
 
-function restoreCurrentScroll() {
+function restoreListScrollSync(ensureActiveVisible = false) {
+  const list = document.querySelector(".list-scroll");
+  if (!list) return;
+  const savedList = state.listScrollByView?.[getCurrentListScrollKey()];
+  if (typeof savedList === "number") {
+    list.scrollTop = savedList;
+  }
+  if (ensureActiveVisible) {
+    const activeBtn = list.querySelector(".family-list-btn.active, .drug-list-item.active");
+    if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
+  }
+}
+
+function restoreCurrentScroll(ensureActiveVisible = false) {
+  restoreListScrollSync(ensureActiveVisible);
   const key = getCurrentScrollKey();
   const saved = state.scrollByKey?.[key];
-  if (!saved) return;
   const detail = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane") || document.querySelector(".page-scroll");
-  const list = document.querySelector(".list-scroll");
-  if (detail && typeof saved.detail === "number") detail.scrollTop = saved.detail;
-  if (list && typeof saved.list === "number") list.scrollTop = saved.list;
+  if (detail && saved && typeof saved.detail === "number") detail.scrollTop = saved.detail;
 }
 
 const state = {
@@ -127,6 +147,7 @@ async function init() {
   if (typeof nav.hideMnemonics === "boolean") state.hideMnemonics = nav.hideMnemonics;
   if (typeof nav.hideAnswers === "boolean") state.hideAnswers = nav.hideAnswers;
   state.scrollByKey = nav.scrollByKey || {};
+  state.listScrollByView = nav.listScrollByView || {};
 
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === state.currentView));
   document.getElementById("toggle-hide-mnemonics").checked = state.hideMnemonics;
@@ -154,7 +175,7 @@ async function init() {
 
   bindGlobalControls();
   render();
-  requestAnimationFrame(restoreCurrentScroll);
+  requestAnimationFrame(() => restoreCurrentScroll(true));
 }
 
 function bindGlobalControls() {
@@ -573,6 +594,12 @@ function render() {
   const container = document.getElementById("view-container");
   if (!state.data) return;
 
+  const prevList = document.querySelector(".list-scroll");
+  if (prevList) {
+    if (!state.listScrollByView) state.listScrollByView = {};
+    state.listScrollByView[getCurrentListScrollKey()] = prevList.scrollTop;
+  }
+
   if (state.currentView === "drugs") {
     renderDrugsView(container);
   } else if (state.currentView === "chemicals") {
@@ -584,6 +611,7 @@ function render() {
   } else if (state.currentView === "standalone-qbank") {
     renderStandaloneQbankView(container);
   }
+  restoreListScrollSync(false);
   attachScrollPersistence();
   saveNavState();
 }
