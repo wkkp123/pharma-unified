@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생약 · 약용식물 · 생규 · 천연물 4과목 통합 허브</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">🌿</div>
+        <div>
+          <h1>4과목 통합 허브</h1>
+          <p class="brand-sub">식물 · 생약 · 생규 · 천연물</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <div class="nav-section-label">메인 통합 뷰</div>
+        <button class="nav-item active" data-view="drugs">
+          <span class="nav-icon">📚</span>
+          <span class="nav-text">과 · 생약 통합 도감</span>
+          <span class="nav-badge" id="badge-drugs">-</span>
+        </button>
+        <button class="nav-item" data-view="chemicals">
+          <span class="nav-icon">⚗️</span>
+          <span class="nav-text">화학성분 계열 허브</span>
+          <span class="nav-badge" id="badge-chems">-</span>
+        </button>
+
+        <div class="nav-section-label">독립 · 별도 메뉴</div>
+        <button class="nav-item" data-view="family-only">
+          <span class="nav-icon">🏷️</span>
+          <span class="nav-text">과명만 암기</span>
+          <span class="nav-badge" id="badge-fam-only">-</span>
+        </button>
+        <button class="nav-item" data-view="spec-general">
+          <span class="nav-icon">🧪</span>
+          <span class="nav-text">생규 일반 · 시액</span>
+          <span class="nav-badge" id="badge-spec-gen">-</span>
+        </button>
+        <button class="nav-item" data-view="standalone-qbank">
+          <span class="nav-icon">📝</span>
+          <span class="nav-text">독립 문제은행 (이론)</span>
+          <span class="nav-badge" id="badge-unlinked-q">-</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label class="toggle-row">
+          <input type="checkbox" id="toggle-hide-mnemonics" />
+          <span>메인 암기법 가리기 (암기모드)</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="toggle-hide-answers" checked />
+          <span>문제 정답·해설 접어두기</span>
+        </label>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="global-search"
+            placeholder="생약명, 라틴명, 과명, 화학성분, 기원식물, 암기법, 문제 통합 검색..."
+            autocomplete="off"
+          />
+          <button id="clear-search" class="clear-btn hidden" title="지우기">✕</button>
+          <div id="search-results" class="search-dropdown hidden"></div>
+        </div>
+
+        <div class="topbar-stats" id="topbar-stats">
+          로딩 중...
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <main id="view-container" class="view-container">
+        <div class="loading-state">데이터를 불러오는 중입니다...</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="image-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button id="modal-close" class="modal-close">✕</button>
+      <img id="modal-img" src="" alt="문제 이미지" />
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
