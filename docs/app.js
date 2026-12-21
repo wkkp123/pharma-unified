@@ -1,5 +1,71 @@
 // 4과목 통합 학습 허브 (약용식물학 · 생약학 · 생약규격학 · 천연물화학)
 
+const NAV_STORAGE_KEY = "pharma_unified_nav_v1";
+let scrollSaveTimer = null;
+
+function loadNavState() {
+  try {
+    const raw = localStorage.getItem(NAV_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  return {};
+}
+
+function getCurrentScrollKey() {
+  if (state.currentView === "drugs") return `drugs:${state.selectedFamilyId || ""}`;
+  if (state.currentView === "chemicals") return `chemicals:${state.selectedChemId || ""}`;
+  return state.currentView;
+}
+
+function captureCurrentScroll() {
+  const key = getCurrentScrollKey();
+  const detail = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane") || document.querySelector(".page-scroll");
+  const list = document.querySelector(".list-scroll");
+  if (!state.scrollByKey) state.scrollByKey = {};
+  state.scrollByKey[key] = {
+    detail: detail ? detail.scrollTop : 0,
+    list: list ? list.scrollTop : 0,
+  };
+}
+
+function saveNavState() {
+  try {
+    localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify({
+      currentView: state.currentView,
+      selectedFamilyId: state.selectedFamilyId,
+      selectedChemId: state.selectedChemId,
+      drugFilter: state.drugFilter,
+      chemFilterGroup: state.chemFilterGroup,
+      qbankTab: state.qbankTab,
+      hideMnemonics: state.hideMnemonics,
+      hideAnswers: state.hideAnswers,
+      scrollByKey: state.scrollByKey || {},
+    }));
+  } catch (_) {}
+}
+
+function attachScrollPersistence() {
+  const onScroll = () => {
+    captureCurrentScroll();
+    clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(saveNavState, 180);
+  };
+  const detail = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane") || document.querySelector(".page-scroll");
+  const list = document.querySelector(".list-scroll");
+  if (detail) detail.addEventListener("scroll", onScroll, { passive: true });
+  if (list) list.addEventListener("scroll", onScroll, { passive: true });
+}
+
+function restoreCurrentScroll() {
+  const key = getCurrentScrollKey();
+  const saved = state.scrollByKey?.[key];
+  if (!saved) return;
+  const detail = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane") || document.querySelector(".page-scroll");
+  const list = document.querySelector(".list-scroll");
+  if (detail && typeof saved.detail === "number") detail.scrollTop = saved.detail;
+  if (list && typeof saved.list === "number") list.scrollTop = saved.list;
+}
+
 const state = {
   data: null,
   drugsById: {},
@@ -50,6 +116,27 @@ async function init() {
     state.selectedChemId = data.chemicals[0].id;
   }
 
+  // Restore last viewed tab, card, filters, and scroll positions
+  const nav = loadNavState();
+  if (nav.currentView) state.currentView = nav.currentView;
+  if (nav.selectedFamilyId && state.familiesById[nav.selectedFamilyId]) state.selectedFamilyId = nav.selectedFamilyId;
+  if (nav.selectedChemId && state.chemsById[nav.selectedChemId]) state.selectedChemId = nav.selectedChemId;
+  if (nav.drugFilter) state.drugFilter = nav.drugFilter;
+  if (nav.chemFilterGroup) state.chemFilterGroup = nav.chemFilterGroup;
+  if (nav.qbankTab) state.qbankTab = nav.qbankTab;
+  if (typeof nav.hideMnemonics === "boolean") state.hideMnemonics = nav.hideMnemonics;
+  if (typeof nav.hideAnswers === "boolean") state.hideAnswers = nav.hideAnswers;
+  state.scrollByKey = nav.scrollByKey || {};
+
+  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === state.currentView));
+  document.getElementById("toggle-hide-mnemonics").checked = state.hideMnemonics;
+  document.getElementById("toggle-hide-answers").checked = state.hideAnswers;
+
+  window.addEventListener("beforeunload", () => {
+    captureCurrentScroll();
+    saveNavState();
+  });
+
   // Top nav badges & stats
   const s = data.stats;
   document.getElementById("badge-drugs").textContent = s.total_drugs;
@@ -67,15 +154,13 @@ async function init() {
 
   bindGlobalControls();
   render();
+  requestAnimationFrame(restoreCurrentScroll);
 }
 
 function bindGlobalControls() {
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.currentView = btn.dataset.view;
-      render();
+      switchView(btn.dataset.view);
     });
   });
 
@@ -143,11 +228,14 @@ function closeQuickPeek() {
 }
 
 function switchView(viewName) {
+  captureCurrentScroll();
   state.currentView = viewName;
   document.querySelectorAll(".nav-item").forEach((b) => {
     b.classList.toggle("active", b.dataset.view === viewName);
   });
+  saveNavState();
   render();
+  requestAnimationFrame(restoreCurrentScroll);
 }
 
 function jumpToFamily(familyId, scrollToDrugId = null) {
@@ -496,6 +584,8 @@ function render() {
   } else if (state.currentView === "standalone-qbank") {
     renderStandaloneQbankView(container);
   }
+  attachScrollPersistence();
+  saveNavState();
 }
 
 /* ===========================
@@ -601,10 +691,10 @@ function renderDrugsView(container) {
 
   container.querySelectorAll("[data-select-fam]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      captureCurrentScroll();
       state.selectedFamilyId = btn.dataset.selectFam;
       render();
-      const pane = document.getElementById("family-stream-pane");
-      if (pane) pane.scrollTop = 0;
+      requestAnimationFrame(restoreCurrentScroll);
     });
   });
 
