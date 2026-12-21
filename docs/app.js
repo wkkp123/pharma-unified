@@ -128,6 +128,232 @@ function bindGlobalControls() {
   const modal = document.getElementById("image-modal");
   document.getElementById("modal-close").addEventListener("click", () => modal.classList.add("hidden"));
   modal.querySelector(".modal-backdrop").addEventListener("click", () => modal.classList.add("hidden"));
+
+  // Quick-Peek drawer controls
+  document.getElementById("qp-close-btn").addEventListener("click", closeQuickPeek);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeQuickPeek();
+      modal.classList.add("hidden");
+    }
+  });
+}
+
+function closeQuickPeek() {
+  document.getElementById("quick-peek").classList.add("hidden");
+}
+
+function openQuickPeekChem(chemId) {
+  const chem = state.chemsById[chemId];
+  if (!chem) return;
+  const qp = document.getElementById("quick-peek");
+  const badge = document.getElementById("qp-badge");
+  const title = document.getElementById("qp-title");
+  const sub = document.getElementById("qp-sub");
+  const jumpBtn = document.getElementById("qp-jump-btn");
+  const body = document.getElementById("qp-body");
+
+  badge.textContent = "⚗️ 화학성분 연결 팝업";
+  badge.className = "qp-badge chem";
+  title.textContent = chem.name;
+  sub.textContent = chem.class_raw || chem.class_group;
+  jumpBtn.onclick = () => {
+    closeQuickPeek();
+    jumpToChemical(chem.id);
+  };
+
+  const qAll = [
+    ...chem.related_questions.natprod,
+    ...chem.related_questions.pharmacognosy,
+    ...chem.related_questions.botany,
+  ];
+
+  body.innerHTML = `
+    <div class="qp-section">
+      <div class="qp-section-title">🌿 함유 생약 (${chem.drug_ids.length})</div>
+      <div class="chip-list">
+        ${chem.drug_ids
+          .map((did) => {
+            const d = state.drugsById[did];
+            if (!d) return "";
+            return `<button class="link-chip drug-chip" style="padding:5px 9px;font-size:12px;" data-peek-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} <span style="opacity:0.75;font-size:11px;">(${esc(d.family_name_ko)})</span></button>`;
+          })
+          .join("")}
+      </div>
+      ${chem.drugs_raw ? `<div style="margin-top:6px;font-size:11.5px;color:#6b7280;">원문: ${esc(chem.drugs_raw)}</div>` : ""}
+    </div>
+
+    ${
+      chem.test_method
+        ? `<div class="qp-section">
+            <div class="qp-section-title">🧪 확인시험 / 정색반응</div>
+            <div class="spec-item"><div class="spec-item-body">${esc(chem.test_method)}</div></div>
+          </div>`
+        : ""
+    }
+
+    ${
+      chem.action
+        ? `<div class="qp-section">
+            <div class="qp-section-title">💊 약리작용 / 특징</div>
+            <div class="spec-item" style="border-left-color:var(--natprod);"><div class="spec-item-body">${esc(chem.action)}</div></div>
+          </div>`
+        : ""
+    }
+
+    <div class="qp-section">
+      <div class="qp-section-title">📝 연관 기출문제 (${qAll.length}문항)</div>
+      ${
+        qAll.length === 0
+          ? `<div class="empty-hint">연결된 기출문제가 없습니다.</div>`
+          : qAll.slice(0, 5).map((qid) => renderQuestionCardHTML(state.data.questions[qid])).join("") +
+            (qAll.length > 5
+              ? `<button class="q-answer-toggle" style="width:100%;" id="qp-more-q">나머지 ${qAll.length - 5}문항 전체 보기 ↗</button>`
+              : "")
+      }
+    </div>
+  `;
+
+  qp.classList.remove("hidden");
+  bindQuickPeekBody(body, () => {
+    closeQuickPeek();
+    jumpToChemical(chem.id);
+  });
+}
+
+function openQuickPeekDrug(drugId) {
+  const drug = state.drugsById[drugId];
+  if (!drug) return;
+  const fam = state.familiesById[drug.family_id];
+  const qp = document.getElementById("quick-peek");
+  const badge = document.getElementById("qp-badge");
+  const title = document.getElementById("qp-title");
+  const sub = document.getElementById("qp-sub");
+  const jumpBtn = document.getElementById("qp-jump-btn");
+  const body = document.getElementById("qp-body");
+  const blurCls = state.hideMnemonics ? "blurred" : "";
+
+  badge.textContent = `🌿 생약 연결 팝업 · ${drug.family_name_ko}`;
+  badge.className = "qp-badge drug";
+  title.textContent = drug.name_ko;
+  sub.textContent = drug.latin_name || "";
+  jumpBtn.onclick = () => {
+    closeQuickPeek();
+    jumpToDrug(drug.id);
+  };
+
+  const qTotal =
+    drug.related_questions.pharmacognosy.length +
+    drug.related_questions.botany.length +
+    drug.related_questions.natprod.length;
+
+  body.innerHTML = `
+    <div class="mnemonic-hero" style="padding:12px 14px;margin-bottom:14px;">
+      <div class="mnemonic-hero-title" style="margin-bottom:8px;">⭐ 최우선 메인 암기법</div>
+      <div class="mnemonic-grid" style="grid-template-columns:1fr;">
+        <div class="mnemonic-box">
+          <div class="mnemonic-box-label botany">🌿 식물학 (과명 암기법)</div>
+          <div class="mnemonic-target">
+            <span>${esc(drug.family_name_ko)}</span>
+            ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${esc(drug.family_name_latin)})</span>` : ""}
+          </div>
+          <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.botany || "— (미입력)")}</div>
+          ${fam && fam.family_mnemonic ? `<div style="margin-top:4px;font-size:11.5px;color:#92400e;">과명 팁: ${esc(fam.family_mnemonic)}</div>` : ""}
+        </div>
+        <div class="mnemonic-box">
+          <div class="mnemonic-box-label pharm">💊 생약학 (생약명 암기법)</div>
+          <div class="mnemonic-target">
+            <span>${esc(drug.name_ko)}</span>
+            ${drug.latin_name ? `<span class="mnemonic-target-en">(${esc(drug.latin_name)})</span>` : ""}
+          </div>
+          <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.pharmacognosy || "— (미입력)")}</div>
+        </div>
+      </div>
+    </div>
+
+    ${
+      drug.origin_plants.length
+        ? `<div class="qp-section">
+            <div class="qp-section-title">🌱 기원식물 (생약명과 다름)</div>
+            ${drug.origin_plants
+              .map(
+                (o) => `<div class="origin-item"><div class="origin-plant-name">${esc(o.plant_name)}</div><div class="origin-detail">${esc(o.detail)}</div></div>`
+              )
+              .join("")}
+          </div>`
+        : ""
+    }
+
+    ${
+      drug.chemical_ids.length
+        ? `<div class="qp-section">
+            <div class="qp-section-title">⚗️ 연결된 화학성분 (${drug.chemical_ids.length})</div>
+            <div class="chip-list">
+              ${drug.chemical_ids
+                .map((cid) => {
+                  const c = state.chemsById[cid];
+                  return c ? `<button class="link-chip" style="padding:5px 9px;font-size:12px;" data-peek-chem="${esc(c.id)}">⚗️ ${esc(c.name)}</button>` : "";
+                })
+                .join("")}
+            </div>
+          </div>`
+        : ""
+    }
+
+    ${
+      drug.spec_id_tests.length || drug.spec_details.length
+        ? `<div class="qp-section">
+            <div class="qp-section-title">🧪 생약규격학 (${drug.spec_id_tests.length + drug.spec_details.length})</div>
+            ${drug.spec_id_tests
+              .map(
+                (t) => `<div class="spec-item"><div class="spec-item-cat">확인시험</div><div class="spec-item-body">${esc(t.method)}</div>${t.mnemonic ? `<div class="spec-sub-mnemonic">💡 ${esc(t.mnemonic)}</div>` : ""}</div>`
+              )
+              .join("")}
+            ${drug.spec_details
+              .slice(0, 4)
+              .map(
+                (s) => `<div class="spec-item"><div class="spec-item-cat">${esc(s.category)}</div><div class="spec-item-body">${esc(s.content)}</div></div>`
+              )
+              .join("")}
+          </div>`
+        : ""
+    }
+
+    <div class="qp-section">
+      <div class="qp-section-title">📝 연관 기출문제 (${qTotal}문항)</div>
+      <button class="q-answer-toggle" style="width:100%;" id="qp-more-q">생약 상세에서 기출 ${qTotal}문항 모두 보기 ↗</button>
+    </div>
+  `;
+
+  qp.classList.remove("hidden");
+  bindQuickPeekBody(body, () => {
+    closeQuickPeek();
+    jumpToDrug(drug.id);
+  });
+}
+
+function bindQuickPeekBody(body, onMore) {
+  body.querySelectorAll("[data-peek-drug]").forEach((btn) => {
+    btn.addEventListener("click", () => openQuickPeekDrug(btn.dataset.peekDrug));
+  });
+  body.querySelectorAll("[data-peek-chem]").forEach((btn) => {
+    btn.addEventListener("click", () => openQuickPeekChem(btn.dataset.peekChem));
+  });
+  body.querySelectorAll("[data-reveal]").forEach((el) => {
+    el.addEventListener("click", () => el.classList.toggle("revealed"));
+  });
+  body.querySelectorAll("[data-toggle-ans]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const back = btn.nextElementSibling;
+      const isHidden = back.classList.toggle("hidden");
+      btn.textContent = isHidden ? "정답 · 해설 보기" : "정답 · 해설 접기";
+    });
+  });
+  body.querySelectorAll("[data-zoom-img]").forEach((img) => {
+    img.addEventListener("click", () => openImageModal(img.dataset.zoomImg));
+  });
+  const moreBtn = body.querySelector("#qp-more-q");
+  if (moreBtn) moreBtn.addEventListener("click", onMore);
 }
 
 function openImageModal(src) {
@@ -474,10 +700,18 @@ function renderDrugDetailHTML(drug) {
         }
         <div class="mnemonic-box">
           <div class="mnemonic-box-label botany">🌿 식물학 (과명 암기법)</div>
+          <div class="mnemonic-target">
+            <span>${esc(drug.family_name_ko)}</span>
+            ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${esc(drug.family_name_latin)})</span>` : ""}
+          </div>
           <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.botany || "— (미입력)")}</div>
         </div>
         <div class="mnemonic-box">
           <div class="mnemonic-box-label pharm">💊 생약학 (생약명 암기법)</div>
+          <div class="mnemonic-target">
+            <span>${esc(drug.name_ko)}</span>
+            ${drug.latin_name ? `<span class="mnemonic-target-en">(${esc(drug.latin_name)})</span>` : ""}
+          </div>
           <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.pharmacognosy || "— (미입력)")}</div>
         </div>
       </div>
@@ -1032,11 +1266,11 @@ function bindDetailInteractions(container) {
   });
 
   container.querySelectorAll("[data-jump-drug]").forEach((btn) => {
-    btn.addEventListener("click", () => jumpToDrug(btn.dataset.jumpDrug));
+    btn.addEventListener("click", () => openQuickPeekDrug(btn.dataset.jumpDrug));
   });
 
   container.querySelectorAll("[data-jump-chem]").forEach((btn) => {
-    btn.addEventListener("click", () => jumpToChemical(btn.dataset.jumpChem));
+    btn.addEventListener("click", () => openQuickPeekChem(btn.dataset.jumpChem));
   });
 
   container.querySelectorAll("[data-dqtab]").forEach((btn) => {

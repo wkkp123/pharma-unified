@@ -82,10 +82,27 @@
         </div>
       </header>
 
-      <!-- Dynamic View Container -->
-      <main id="view-container" class="view-container">
-        <div class="loading-state">데이터를 불러오는 중입니다...</div>
-      </main>
+      <!-- Dynamic View Container + Right Quick-Peek Cross-Link Drawer -->
+      <div class="workspace-body">
+        <main id="view-container" class="view-container">
+          <div class="loading-state">데이터를 불러오는 중입니다...</div>
+        </main>
+
+        <aside class="quick-peek hidden" id="quick-peek" aria-label="연결 항목 미리보기">
+          <div class="quick-peek-header">
+            <div class="qp-title-wrap">
+              <span class="qp-badge" id="qp-badge">연결 항목</span>
+              <h3 id="qp-title">항목 제목</h3>
+              <div class="qp-sub" id="qp-sub"></div>
+            </div>
+            <div class="qp-header-actions">
+              <button class="qp-jump-btn" id="qp-jump-btn" title="해당 메뉴에서 전체 보기">전체 보기 ↗</button>
+              <button class="qp-close-btn" id="qp-close-btn" title="닫기 (ESC)">✕</button>
+            </div>
+          </div>
+          <div class="quick-peek-body" id="qp-body"></div>
+        </aside>
+      </div>
     </div>
   </div>
 

@@ -275,12 +275,151 @@ html, body {
   white-space: nowrap;
 }
 
+/* Workspace Body (View + Quick-Peek Drawer) */
+.workspace-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
 /* View Container */
 .view-container {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+/* Right Quick-Peek Cross-Link Drawer */
+.quick-peek {
+  width: 410px;
+  max-width: 45vw;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -6px 0 24px rgba(15, 23, 42, 0.08);
+  z-index: 40;
+}
+
+.quick-peek-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #f8fafc;
+}
+
+.qp-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.qp-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.qp-badge.chem {
+  background: var(--natprod-bg);
+  color: var(--natprod);
+  border: 1px solid var(--natprod-border);
+}
+
+.qp-badge.drug {
+  background: var(--pharm-bg);
+  color: var(--pharm);
+  border: 1px solid var(--pharm-border);
+}
+
+.quick-peek-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.qp-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.qp-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.qp-jump-btn {
+  border: 1px solid var(--pharm-border);
+  background: var(--pharm-bg);
+  color: var(--pharm);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.qp-jump-btn:hover {
+  background: #e0e7ff;
+}
+
+.qp-close-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.qp-close-btn:hover {
+  background: #e5e7eb;
+  color: var(--text);
+}
+
+.quick-peek-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 28px;
+}
+
+.qp-section {
+  margin-bottom: 14px;
+}
+
+.qp-section-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+@media (max-width: 960px) {
+  .quick-peek {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 92vw;
+    max-width: 420px;
+  }
 }
 
 .loading-state {
@@ -561,6 +700,26 @@ html, body {
   font-size: 11px;
   font-weight: 700;
   margin-bottom: 4px;
+}
+
+.mnemonic-target {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1f2937;
+  margin-bottom: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed #fcd34d;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.mnemonic-target-en {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4b5563;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .mnemonic-box-label.botany { color: var(--botany); }
