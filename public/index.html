@@ -8,8 +8,8 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Sidebar -->
-    <aside class="sidebar">
+    <!-- Top Header & Horizontal Menu Bar -->
+    <header class="topbar">
       <div class="brand">
         <div class="brand-logo">🌿</div>
         <div>
@@ -18,8 +18,7 @@
         </div>
       </div>
 
-      <nav class="nav-menu" id="nav-menu">
-        <div class="nav-section-label">메인 통합 뷰</div>
+      <nav class="top-nav" id="nav-menu">
         <button class="nav-item active" data-view="drugs">
           <span class="nav-icon">📚</span>
           <span class="nav-text">과 · 생약 통합 도감</span>
@@ -27,11 +26,9 @@
         </button>
         <button class="nav-item" data-view="chemicals">
           <span class="nav-icon">⚗️</span>
-          <span class="nav-text">화학성분 계열 허브</span>
+          <span class="nav-text">화학성분 허브</span>
           <span class="nav-badge" id="badge-chems">-</span>
         </button>
-
-        <div class="nav-section-label">독립 · 별도 메뉴</div>
         <button class="nav-item" data-view="family-only">
           <span class="nav-icon">🏷️</span>
           <span class="nav-text">과명만 암기</span>
@@ -44,65 +41,59 @@
         </button>
         <button class="nav-item" data-view="standalone-qbank">
           <span class="nav-icon">📝</span>
-          <span class="nav-text">독립 문제은행 (이론)</span>
+          <span class="nav-text">독립 문제은행</span>
           <span class="nav-badge" id="badge-unlinked-q">-</span>
         </button>
       </nav>
 
-      <div class="sidebar-footer">
-        <label class="toggle-row">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="global-search"
+          placeholder="생약명, 과명, 화학성분, 기원식물, 암기법 검색..."
+          autocomplete="off"
+        />
+        <button id="clear-search" class="clear-btn hidden" title="지우기">✕</button>
+        <div id="search-results" class="search-dropdown hidden"></div>
+      </div>
+    </header>
+
+    <!-- Sub-toolbar: Study Toggles & Live Stats -->
+    <div class="subtoolbar">
+      <div class="subtoolbar-left">
+        <label class="toggle-chip">
           <input type="checkbox" id="toggle-hide-mnemonics" />
-          <span>메인 암기법 가리기 (암기모드)</span>
+          <span>🙈 메인 암기법 가리기</span>
         </label>
-        <label class="toggle-row">
+        <label class="toggle-chip">
           <input type="checkbox" id="toggle-hide-answers" checked />
-          <span>문제 정답·해설 접어두기</span>
+          <span>🙈 문제 정답·해설 접어두기</span>
         </label>
       </div>
-    </aside>
+      <div class="topbar-stats" id="topbar-stats">로딩 중...</div>
+    </div>
 
-    <!-- Main Workspace -->
-    <div class="main-area">
-      <!-- Top Bar -->
-      <header class="topbar">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input
-            type="text"
-            id="global-search"
-            placeholder="생약명, 라틴명, 과명, 화학성분, 기원식물, 암기법, 문제 통합 검색..."
-            autocomplete="off"
-          />
-          <button id="clear-search" class="clear-btn hidden" title="지우기">✕</button>
-          <div id="search-results" class="search-dropdown hidden"></div>
-        </div>
+    <!-- Main Workspace Body (View + Right Quick-Peek Cross-Link Drawer) -->
+    <div class="workspace-body">
+      <main id="view-container" class="view-container">
+        <div class="loading-state">데이터를 불러오는 중입니다...</div>
+      </main>
 
-        <div class="topbar-stats" id="topbar-stats">
-          로딩 중...
-        </div>
-      </header>
-
-      <!-- Dynamic View Container + Right Quick-Peek Cross-Link Drawer -->
-      <div class="workspace-body">
-        <main id="view-container" class="view-container">
-          <div class="loading-state">데이터를 불러오는 중입니다...</div>
-        </main>
-
-        <aside class="quick-peek hidden" id="quick-peek" aria-label="연결 항목 미리보기">
-          <div class="quick-peek-header">
-            <div class="qp-title-wrap">
-              <span class="qp-badge" id="qp-badge">연결 항목</span>
-              <h3 id="qp-title">항목 제목</h3>
-              <div class="qp-sub" id="qp-sub"></div>
-            </div>
-            <div class="qp-header-actions">
-              <button class="qp-jump-btn" id="qp-jump-btn" title="해당 메뉴에서 전체 보기">전체 보기 ↗</button>
-              <button class="qp-close-btn" id="qp-close-btn" title="닫기 (ESC)">✕</button>
-            </div>
+      <aside class="quick-peek hidden" id="quick-peek" aria-label="연결 항목 미리보기">
+        <div class="quick-peek-header">
+          <div class="qp-title-wrap">
+            <span class="qp-badge" id="qp-badge">연결 항목</span>
+            <h3 id="qp-title">항목 제목</h3>
+            <div class="qp-sub" id="qp-sub"></div>
           </div>
-          <div class="quick-peek-body" id="qp-body"></div>
-        </aside>
-      </div>
+          <div class="qp-header-actions">
+            <button class="qp-jump-btn" id="qp-jump-btn" title="해당 메뉴에서 전체 보기">전체 보기 ↗</button>
+            <button class="qp-close-btn" id="qp-close-btn" title="닫기 (ESC)">✕</button>
+          </div>
+        </div>
+        <div class="quick-peek-body" id="qp-body"></div>
+      </aside>
     </div>
   </div>
 
